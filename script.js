@@ -66,16 +66,16 @@ function cakeMessage(d, now) {
 
 // ✏️ EDIT YOUR MENU HERE. Prices are PLACEHOLDERS in Naira (₦).
 const MENU = [
-  { name: "Chocolate Fudge Cake", image: "assets/hero-chocolate-cake.jpg", category: "Cakes", price: 15000, emoji: "🎂", desc: "Rich, moist chocolate layers with fudge frosting." },
-  { name: "Red Velvet Cake", image: "assets/red-velvet.jpg", category: "Cakes", price: 18000, emoji: "🍰", desc: "Velvety red crumb with cream cheese frosting (also as cupcakes)." },
-  { name: "Vanilla Celebration Cake", image: "assets/celebration-cake.jpg", category: "Cakes", price: 14000, emoji: "🎉", desc: "Classic vanilla sponge, custom decorated." },
-  { name: "Meat Pie", image: "assets/meat-pie.jpg", category: "Snacks", price: 800, emoji: "🥧", desc: "Buttery pastry filled with seasoned minced meat." },
-  { name: "Puff-Puff (pack of 10)", image: "assets/puff-puff.jpg", category: "Snacks", price: 1000, emoji: "🟤", desc: "Soft, fluffy, golden Nigerian doughballs." },
-  { name: "Chin Chin (500g)", image: "assets/chin-chin.jpg", category: "Snacks", price: 2500, emoji: "🍪", desc: "Crunchy, lightly sweet fried bites." },
-  { name: "Sausage Roll", image: "assets/sausage-roll.jpg", category: "Snacks", price: 700, emoji: "🌭", desc: "Flaky pastry wrapped around spiced sausage." },
-  { name: "Cupcakes (box of 6)", image: "assets/cupcakes.jpg", category: "Sweet Treats", price: 6000, emoji: "🧁", desc: "Assorted flavours with swirled frosting." },
-  { name: "Glazed Doughnuts (box of 6)", image: "assets/doughnuts.jpg", category: "Sweet Treats", price: 4500, emoji: "🍩", desc: "Soft doughnuts with sugar or chocolate glaze." },
-  { name: "Cake Parfait", image: "assets/parfait.jpg", category: "Sweet Treats", price: 3500, emoji: "🥤", desc: "Layers of cake, cream and toppings in a cup." },
+  { name: "Chocolate Fudge Cake", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771662/heavoras-cravings/hero-chocolate-cake.jpg", category: "Cakes", price: 15000, emoji: "🎂", desc: "Rich, moist chocolate layers with fudge frosting." },
+  { name: "Red Velvet Cake", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771670/heavoras-cravings/red-velvet.jpg", category: "Cakes", price: 18000, emoji: "🍰", desc: "Velvety red crumb with cream cheese frosting (also as cupcakes)." },
+  { name: "Vanilla Celebration Cake", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771644/heavoras-cravings/celebration-cake.jpg", category: "Cakes", price: 14000, emoji: "🎉", desc: "Classic vanilla sponge, custom decorated." },
+  { name: "Meat Pie", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771665/heavoras-cravings/meat-pie.jpg", category: "Snacks", price: 800, emoji: "🥧", desc: "Buttery pastry filled with seasoned minced meat." },
+  { name: "Puff-Puff (pack of 10)", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771668/heavoras-cravings/puff-puff.jpg", category: "Snacks", price: 1000, emoji: "🟤", desc: "Soft, fluffy, golden Nigerian doughballs." },
+  { name: "Chin Chin (500g)", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771646/heavoras-cravings/chin-chin.jpg", category: "Snacks", price: 2500, emoji: "🍪", desc: "Crunchy, lightly sweet fried bites." },
+  { name: "Sausage Roll", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771672/heavoras-cravings/sausage-roll.jpg", category: "Snacks", price: 700, emoji: "🌭", desc: "Flaky pastry wrapped around spiced sausage." },
+  { name: "Cupcakes (box of 6)", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771647/heavoras-cravings/cupcakes.jpg", category: "Sweet Treats", price: 6000, emoji: "🧁", desc: "Assorted flavours with swirled frosting." },
+  { name: "Glazed Doughnuts (box of 6)", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771649/heavoras-cravings/doughnuts.jpg", category: "Sweet Treats", price: 4500, emoji: "🍩", desc: "Soft doughnuts with sugar or chocolate glaze." },
+  { name: "Cake Parfait", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771667/heavoras-cravings/parfait.jpg", category: "Sweet Treats", price: 3500, emoji: "🥤", desc: "Layers of cake, cream and toppings in a cup." },
 ];
 
 const naira = n => "₦" + n.toLocaleString("en-NG");
