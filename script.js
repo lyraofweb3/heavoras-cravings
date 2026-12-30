@@ -1,5 +1,15 @@
-// WhatsApp number (international format, digits only, no +)
-const WHATSAPP_NUMBER = "2349068563859";
+// WhatsApp number (international format, digits only, no +). Updated from /api/catalog.
+let WHATSAPP_NUMBER = "2349068563859";
+let SITE = {
+  whatsapp: WHATSAPP_NUMBER,
+  email: "hello@example.com",
+  instagramHandle: "",
+  instagramUrl: "",
+  heroEyebrow: "Cakes · Snacks · Sweet Treats",
+  heroTitle: "Every bite,",
+  heroEmphasis: "a little indulgence.",
+  heroText: "Rich chocolate cakes, golden meat pies, fluffy puff-puff and treats baked fresh to order, just for your cravings.",
+};
 
 // 🎂 DESIGN-YOUR-CAKE PRICING (PLACEHOLDER values in ₦, edit freely).
 // Shown to customers as an ESTIMATE; final price is confirmed on WhatsApp.
@@ -64,24 +74,23 @@ function cakeMessage(d, now) {
   ].join("\n");
 }
 
-// ✏️ EDIT YOUR MENU HERE. Prices are PLACEHOLDERS in Naira (₦).
-const MENU = [
-  { name: "Chocolate Fudge Cake", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771662/heavoras-cravings/hero-chocolate-cake.jpg", category: "Cakes", price: 15000, emoji: "🎂", desc: "Rich, moist chocolate layers with fudge frosting." },
-  { name: "Red Velvet Cake", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771670/heavoras-cravings/red-velvet.jpg", category: "Cakes", price: 18000, emoji: "🍰", desc: "Velvety red crumb with cream cheese frosting (also as cupcakes)." },
-  { name: "Vanilla Celebration Cake", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771644/heavoras-cravings/celebration-cake.jpg", category: "Cakes", price: 14000, emoji: "🎉", desc: "Classic vanilla sponge, custom decorated." },
-  { name: "Meat Pie", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771665/heavoras-cravings/meat-pie.jpg", category: "Snacks", price: 800, emoji: "🥧", desc: "Buttery pastry filled with seasoned minced meat." },
-  { name: "Puff-Puff (pack of 10)", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771668/heavoras-cravings/puff-puff.jpg", category: "Snacks", price: 1000, emoji: "🟤", desc: "Soft, fluffy, golden Nigerian doughballs." },
-  { name: "Chin Chin (500g)", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771646/heavoras-cravings/chin-chin.jpg", category: "Snacks", price: 2500, emoji: "🍪", desc: "Crunchy, lightly sweet fried bites." },
-  { name: "Sausage Roll", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771672/heavoras-cravings/sausage-roll.jpg", category: "Snacks", price: 700, emoji: "🌭", desc: "Flaky pastry wrapped around spiced sausage." },
-  { name: "Cupcakes (box of 6)", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771647/heavoras-cravings/cupcakes.jpg", category: "Sweet Treats", price: 6000, emoji: "🧁", desc: "Assorted flavours with swirled frosting." },
-  { name: "Glazed Doughnuts (box of 6)", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771649/heavoras-cravings/doughnuts.jpg", category: "Sweet Treats", price: 4500, emoji: "🍩", desc: "Soft doughnuts with sugar or chocolate glaze." },
-  { name: "Cake Parfait", image: "https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771667/heavoras-cravings/parfait.jpg", category: "Sweet Treats", price: 3500, emoji: "🥤", desc: "Layers of cake, cream and toppings in a cup." },
-];
+// Catalog is loaded from /api/catalog so admin edits appear without a redeploy.
+let MENU = [];
+let CATEGORIES = [];
+let PRODUCTS = [];
 
-const naira = n => "₦" + n.toLocaleString("en-NG");
+const naira = n => "₦" + Number(n).toLocaleString("en-NG");
 const waUrl = msg => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-
-const itemLink = i => waUrl(`Hello Heavora's Cravings! I'd like to order: ${i.name} (${i.category}) - ${naira(i.price)}. Quantity: 1. Please confirm availability.`);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const formatPrice = p => p.priceMode === "request" || p.price == null ? "Price on request" : (p.priceMode === "from" ? "From " : "") + naira(p.price);
+const categoryName = id => (CATEGORIES.find(c => c.id === id) || {}).name || "";
+const itemLink = i => {
+  const cat = categoryName(i.categoryId);
+  const enquire = i.priceMode === "request" || (CATEGORIES.find(c => c.id === i.categoryId) || {}).section !== "menu";
+  return enquire
+    ? waUrl(`Hello Heavora's Cravings! I'd like to enquire about: ${i.name} (${cat}) - ${formatPrice(i)}. Please share availability and a quote.`)
+    : waUrl(`Hello Heavora's Cravings! I'd like to order: ${i.name} (${cat}) - ${formatPrice(i)}. Quantity: 1. Please confirm availability.`);
+};
 if (typeof module !== "undefined") module.exports = { MENU, itemLink, PRICING, cakeEstimate, cakeBreakdown, cakeMessage, cakeServings, suggestForGuests, tierSizes, waUrl };
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -92,22 +101,40 @@ function observeStagger(root) {
 if (!io) document.documentElement.classList.add("js-off");
 
 const grid = document.getElementById("menu-grid");
+function cardHtml(i, enquire) {
+  const cat = categoryName(i.categoryId);
+  return `<article class="card"><div class="ph"><img src="${esc(i.image)}" alt="${esc(i.name)}" loading="lazy"><span class="cat">${esc(cat)}</span></div>
+    <div class="body"><h3>${esc(i.name)}</h3><p>${esc(i.description)}</p>
+    <div class="row"><span class="price">${esc(formatPrice(i))}</span>
+    <a class="order-btn" href="${itemLink(i)}" target="_blank" rel="noopener">${enquire ? "Enquire" : "Order"} →</a></div></div></article>`;
+}
 function render(cat = "all") {
-  grid.innerHTML = MENU.filter(i => cat === "all" || i.category === cat).map(i => `
-    <article class="card"><div class="ph"><img src="${i.image}" alt="${i.name}" loading="lazy"><span class="cat">${i.category}</span></div>
-    <div class="body"><h3>${i.name}</h3><p>${i.desc}</p>
-    <div class="row"><span class="price">${naira(i.price)}</span>
-    <a class="order-btn" href="${itemLink(i)}" target="_blank" rel="noopener">Order →</a></div></div></article>`).join("");
+  const menuCats = new Set(CATEGORIES.filter(c => c.section === "menu").map(c => c.id));
+  grid.innerHTML = PRODUCTS.filter(i => menuCats.has(i.categoryId) && (cat === "all" || i.categoryId === cat)).map(i => cardHtml(i, false)).join("");
   observeStagger(grid);
 }
-render();
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
-  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+function renderSection(section, gridId) {
+  const el = document.getElementById(gridId);
+  if (!el) return;
+  const ids = new Set(CATEGORIES.filter(c => c.section === section).map(c => c.id));
+  el.innerHTML = PRODUCTS.filter(i => ids.has(i.categoryId)).map(i => cardHtml(i, true)).join("");
+  observeStagger(el);
+}
+function renderTabs() {
+  const tabs = document.getElementById("menu-tabs");
+  const menuCats = CATEGORIES.filter(c => c.section === "menu");
+  tabs.innerHTML = `<button class="tab active" data-cat="all">All</button>` + menuCats.map(c => `<button class="tab" data-cat="${esc(c.id)}">${esc(c.name)}</button>`).join("");
+}
+document.getElementById("menu-tabs").addEventListener("click", e => {
+  const t = e.target.closest(".tab"); if (!t) return;
+  document.querySelectorAll("#menu-tabs .tab").forEach(x => x.classList.remove("active"));
   t.classList.add("active"); render(t.dataset.cat);
-}));
+});
 
 const select = document.getElementById("item-select");
-select.innerHTML = MENU.map(i => `<option>${i.name}</option>`).join("") + "<option>Other / Custom</option>";
+function fillOrderSelect() {
+  select.innerHTML = PRODUCTS.map(i => `<option>${esc(i.name)}</option>`).join("") + "<option>Other / Custom</option>";
+}
 
 document.getElementById("order-form").addEventListener("submit", e => {
   e.preventDefault();
@@ -116,12 +143,59 @@ document.getElementById("order-form").addEventListener("submit", e => {
   window.open(waUrl(msg), "_blank");
 });
 
-const hi = waUrl("Hello Heavora's Cravings! I'd like to make an enquiry.");
-document.getElementById("wa-link").href = hi; document.getElementById("wa-float").href = hi;
+function formatPhone(digits) {
+  const d = String(digits || "").replace(/\D/g, "");
+  if (d.startsWith("234") && d.length >= 13) return `+${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 9)} ${d.slice(9)}`;
+  return d ? `+${d}` : "";
+}
+function applySettings(settings) {
+  SITE = { ...SITE, ...settings };
+  WHATSAPP_NUMBER = String(SITE.whatsapp || WHATSAPP_NUMBER).replace(/\D/g, "");
+  const hi = waUrl("Hello Heavora's Cravings! I'd like to make an enquiry.");
+  const waLink = document.getElementById("wa-link");
+  waLink.href = hi;
+  waLink.textContent = `WhatsApp: ${formatPhone(WHATSAPP_NUMBER)}`;
+  document.getElementById("wa-float").href = hi;
+  const email = document.getElementById("email-link");
+  email.href = `mailto:${SITE.email || ""}`;
+  email.textContent = SITE.email || "Email";
+  const ig = document.getElementById("ig-link");
+  const handle = SITE.instagramHandle ? `@${SITE.instagramHandle.replace(/^@/, "")}` : "Instagram";
+  ig.textContent = handle;
+  ig.href = SITE.instagramUrl || (SITE.instagramHandle ? `https://instagram.com/${SITE.instagramHandle.replace(/^@/, "")}` : "#");
+  const setText = (id, value) => { const el = document.getElementById(id); if (el && value) el.textContent = value; };
+  setText("hero-eyebrow", SITE.heroEyebrow);
+  setText("hero-title", SITE.heroTitle);
+  setText("hero-emphasis", SITE.heroEmphasis);
+  setText("hero-text", SITE.heroText);
+  if (window.cakeUpdate) window.cakeUpdate("settings");
+}
+function applyCatalog(data) {
+  CATEGORIES = data.categories || [];
+  PRODUCTS = data.products || [];
+  MENU = PRODUCTS;
+  applySettings(data.settings || {});
+  renderTabs();
+  render("all");
+  renderSection("surprise", "surprise-grid");
+  renderSection("wedding", "wedding-grid");
+  renderSection("catering", "catering-grid");
+  fillOrderSelect();
+}
+async function loadCatalog() {
+  try {
+    const res = await fetch("/api/catalog", { cache: "no-store" });
+    if (!res.ok) throw new Error("catalog");
+    applyCatalog(await res.json());
+  } catch (err) {
+    console.warn("Could not load live catalog", err);
+  }
+}
+loadCatalog();
 
 const burger = document.querySelector(".burger"), links = document.getElementById("links");
 burger.addEventListener("click", () => burger.setAttribute("aria-expanded", links.classList.toggle("open")));
-links.addEventListener("click", e => e.target.tagName === "A" && links.classList.remove("open"));
+links.addEventListener("click", e => { if (e.target.tagName === "A") { links.classList.remove("open"); burger.setAttribute("aria-expanded", "false"); } });
 document.getElementById("yr").textContent = new Date().getFullYear();
 
 

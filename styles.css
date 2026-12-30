@@ -11,7 +11,7 @@ a{color:inherit}
 .nav.scrolled{background:rgba(30,17,11,.92);backdrop-filter:blur(12px);padding:.6rem 6%;box-shadow:0 8px 30px #0005}
 .brand{display:flex;align-items:center;gap:.7rem;font-family:'Great Vibes',cursive;font-size:1.9rem;text-decoration:none;color:var(--gold2)}
 .brand img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
-nav a{margin-left:2rem;text-decoration:none;font-size:.92rem;font-weight:500;position:relative}
+nav a{margin-left:1.35rem;text-decoration:none;font-size:.88rem;font-weight:500;position:relative}
 nav a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
 nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .nav-cta{border:1px solid var(--gold);padding:.45rem 1.1rem;border-radius:99px}.nav-cta::after{display:none}
@@ -71,11 +71,19 @@ nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .card .cat{position:absolute;top:14px;left:14px;background:#1e110bcc;backdrop-filter:blur(6px);color:var(--gold2);font-size:.72rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.35rem .8rem;border-radius:99px}
 .card .body{padding:1.4rem 1.5rem 1.6rem;display:flex;flex-direction:column;flex:1}
 .card h3{font-size:1.3rem;color:var(--cream)}.card p{font-size:.9rem;color:#c9b8a3;margin:.4rem 0 1.2rem;flex:1}
-.card .row{display:flex;justify-content:space-between;align-items:center}
-.price{font-family:'Playfair Display';font-size:1.35rem;font-weight:700;color:var(--gold2)}
-.order-btn{display:inline-flex;gap:.4rem;align-items:center;background:var(--gold);color:var(--choc);text-decoration:none;font-weight:600;font-size:.88rem;padding:.6rem 1.2rem;border-radius:99px;transition:transform .3s var(--ease),background .3s}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.price{font-family:'Playfair Display';font-size:1.2rem;font-weight:700;color:var(--gold2);line-height:1.2}
+.order-btn{display:inline-flex;gap:.4rem;align-items:center;justify-content:center;background:var(--gold);color:var(--choc);text-decoration:none;font-weight:600;font-size:.88rem;padding:.6rem 1.1rem;border-radius:99px;white-space:nowrap;transition:transform .3s var(--ease),background .3s}
 .order-btn:hover{background:var(--gold2);transform:scale(1.06)}.order-btn:active{transform:scale(.95)}
 .note{text-align:center;font-size:.88rem;margin-top:2.5rem;color:#bba892}
+.dark-note{color:#6b5646}
+.light-sub{color:#c9b8a3}
+.grid.light .card{background:#fff;border-color:#eadfcd;box-shadow:0 12px 30px #1e110b12}
+.grid.light .card h3{color:var(--choc)}
+.grid.light .card p{color:#6b5646}
+.grid.light .card .cat{background:#1e110bcc}
+.grid.light .price{color:var(--choc3)}
+.grid.light .card:hover{box-shadow:0 24px 50px #1e110b22,0 0 0 1px #d4a24c55}
 .gallery{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:260px;gap:1.2rem}
 .gallery figure{position:relative;border-radius:var(--r);overflow:hidden;box-shadow:0 20px 40px #1e110b26}.gallery .tall{grid-row:span 2}
 .gallery img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
@@ -107,7 +115,7 @@ footer{background:var(--choc);color:var(--cream);text-align:center;padding:5rem 
 .hero-art{max-width:420px}.about,.order-wrap{grid-template-columns:1fr;gap:3rem}.gallery{grid-template-columns:repeat(2,1fr);grid-auto-rows:200px}}
 @media(max-width:760px){.burger{display:block}
 nav{position:absolute;top:100%;left:0;right:0;background:rgba(30,17,11,.97);display:flex;flex-direction:column;max-height:0;overflow:hidden;transition:max-height .4s var(--ease)}
-nav.open{max-height:360px}nav a{margin:0;padding:1rem 6%;border-top:1px solid #ffffff10}.nav-cta{border:0;border-radius:0}
+nav.open{max-height:560px}nav a{margin:0;padding:1rem 6%;border-top:1px solid #ffffff10}.nav-cta{border:0;border-radius:0;padding:1rem 6%;margin:0}
 .nav{background:rgba(30,17,11,.92)}.wrap{padding:5rem 6%}.form{grid-template-columns:1fr;padding:1.5rem}.drip{height:60px}.drip i{top:38px}
 .stats{gap:1.5rem}.hero-logo{left:0}.c1{right:0}.c2{right:-2%}.chip{font-size:.78rem}.chip img{width:34px;height:34px}}
 
