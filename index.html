@@ -11,13 +11,13 @@
 <body>
 <header class="nav" id="nav"><a href="#home" class="brand"><img src="https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771664/heavoras-cravings/logo.jpg" alt="">Heavora's Cravings</a>
 <button class="burger" aria-label="Toggle menu" aria-expanded="false"><span></span><span></span><span></span></button>
-<nav id="links"><a href="#about">About</a><a href="#menu">Menu</a><a href="#designer">Design Your Cake</a><a href="#gallery">Gallery</a><a href="#order">Order</a><a href="#contact" class="nav-cta">Contact</a></nav></header>
+<nav id="links"><a href="#about">About</a><a href="#menu">Menu</a><a href="#surprise">Surprise</a><a href="#wedding">Wedding</a><a href="#catering">Catering</a><a href="#designer">Design Your Cake</a><a href="#gallery">Gallery</a><a href="#order">Order</a><a href="#contact" class="nav-cta">Contact</a></nav></header>
 
 <section id="home" class="hero">
   <div class="hero-text">
-    <span class="eyebrow e1">Cakes · Snacks · Sweet Treats</span>
-    <h1 class="e2">Every bite,<br><em>a little indulgence.</em></h1>
-    <p class="e3">Rich chocolate cakes, golden meat pies, fluffy puff-puff and treats baked fresh to order, just for your cravings.</p>
+    <span class="eyebrow e1" id="hero-eyebrow">Cakes · Snacks · Sweet Treats</span>
+    <h1 class="e2"><span id="hero-title">Every bite,</span><br><em id="hero-emphasis">a little indulgence.</em></h1>
+    <p class="e3" id="hero-text">Rich chocolate cakes, golden meat pies, fluffy puff-puff and treats baked fresh to order, just for your cravings.</p>
     <div class="cta e4"><a href="#menu" class="btn">Explore the Menu <span>→</span></a><a href="#order" class="btn ghost">Custom Order</a></div>
     <div class="stats e5"><div><b>100%</b>Baked fresh</div><div><b>10+</b>Treats</div><div><b>24h</b>Custom orders</div></div>
   </div>
@@ -45,9 +45,27 @@
 
 <section id="menu" class="wrap dark">
   <div class="head reveal"><span class="eyebrow">The Menu</span><h2>Pick your craving</h2></div>
-  <div class="tabs reveal"><button class="tab active" data-cat="all">All</button><button class="tab" data-cat="Cakes">Cakes</button><button class="tab" data-cat="Snacks">Snacks</button><button class="tab" data-cat="Sweet Treats">Sweet Treats</button></div>
+  <div class="tabs reveal" id="menu-tabs"><button class="tab active" data-cat="all">All</button></div>
   <div id="menu-grid" class="grid stagger"></div>
   <p class="note">Prices are indicative and may vary with size and design. Tap <b>Order</b> to chat with us on WhatsApp.</p>
+</section>
+
+<section id="surprise" class="wrap cream2">
+  <div class="head reveal"><span class="eyebrow">Surprise Packages</span><h2>Gifts that feel personal</h2><p class="sub">Money bouquets, cake and snack boxes, breakfast trays and celebration packages, made to order.</p></div>
+  <div id="surprise-grid" class="grid light stagger"></div>
+  <p class="note dark-note">Prices are placeholders and may vary with size and styling. Tap <b>Enquire</b> to chat on WhatsApp.</p>
+</section>
+
+<section id="wedding" class="wrap dark">
+  <div class="head reveal"><span class="eyebrow">Wedding Decoration</span><h2>A setting worthy of the day</h2><p class="sub light-sub">Hall decor, table setup, backdrops, flowers and cake table styling for weddings and receptions.</p></div>
+  <div id="wedding-grid" class="grid stagger"></div>
+  <p class="note">Every wedding is quoted to your venue and guest count. Tap <b>Enquire</b> to start the conversation.</p>
+</section>
+
+<section id="catering" class="wrap">
+  <div class="head reveal"><span class="eyebrow">Modern Catering</span><h2>Food for the whole celebration</h2><p class="sub">Small chops, party jollof and trays, event packages and dessert tables.</p></div>
+  <div id="catering-grid" class="grid light stagger"></div>
+  <p class="note dark-note">Tell us your guest count and menu. Tap <b>Enquire</b> to plan it on WhatsApp.</p>
 </section>
 
 <section id="designer" class="wrap designer">
@@ -135,8 +153,8 @@
 </section>
 
 <footer id="contact"><img src="https://res.cloudinary.com/jnciah3k/image/upload/f_auto,q_auto/v1797771664/heavoras-cravings/logo.jpg" alt="" class="flogo"><p class="script">Heavora's Cravings</p><h2>Craving something sweet?</h2>
-<p class="links"><a id="wa-link" href="#" target="_blank" rel="noopener">WhatsApp: +234 906 856 3859</a><a href="mailto:hello@example.com">hello@example.com</a><a href="#">Instagram</a></p>
-<p class="small">© <span id="yr"></span> Heavora's Cravings. Photos: Unsplash; meat pie, puff-puff, chin chin and sausage roll photos via Wikimedia Commons (CC BY / CC BY-SA / CC0), see README.</p></footer>
+<p class="links"><a id="wa-link" href="#" target="_blank" rel="noopener">WhatsApp: +234 906 856 3859</a><a id="email-link" href="mailto:hello@example.com">hello@example.com</a><a id="ig-link" href="#" target="_blank" rel="noopener">Instagram</a></p>
+<p class="small">© <span id="yr"></span> Heavora's Cravings. Photos: Unsplash and Pexels; meat pie, puff-puff, chin chin and sausage roll photos via Wikimedia Commons (CC BY / CC BY-SA / CC0), see README.</p></footer>
 <a id="wa-float" class="float" href="#" aria-label="Chat on WhatsApp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="28" height="28" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg></a>
 <script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
 <script src="script.js"></script>
