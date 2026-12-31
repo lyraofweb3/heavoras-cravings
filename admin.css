@@ -42,6 +42,9 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-s
 .check{flex-direction:row;align-items:center;gap:.6rem}
 .check input{width:22px;height:22px}
 .sheet-actions{display:grid;gap:.6rem;margin-top:.6rem}
+#designer-fields h3{font-family:'Playfair Display',serif;margin:1.1rem 0 .3rem}
+.drow{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.35rem 0}
+.drow label{margin:.2rem 0}
 @media(min-width:720px){
   .toolbar{grid-template-columns:1fr auto;align-items:end}
   .btn{width:auto}

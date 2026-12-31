@@ -63,7 +63,9 @@ On the Railway service, set:
 Without `DATABASE_URL`, Railway's filesystem is ephemeral, so catalog edits and local uploads will not survive a restart.
 
 ## Design Your Cake (3D)
-Section `#designer` is unchanged: a 5-step wizard with a real-time 3D cake, 2D fallback, price estimate and WhatsApp order. Pricing config stays at the top of `script.js`.
+The designer is a 7-step flow: Shape, Tiers, Flavour, Frosting, Decor, Message, Review. The live 3D preview includes a cake stand, piped borders, drips, fruit, sprinkles, macarons, flowers, gold leaf, candles and toppers. Messages can be piped or printed, on the top or side, in several fonts and colours. Undo, reset, ready-made designs and an optional reference photo are included. The WhatsApp order uses the number from site settings and includes the full design, estimated price, and a hosted link if a reference photo was uploaded.
+
+The owner can edit designer sizes, flavours, fillings, frostings, toppings and prices from `/admin` → Cake designer. Those values are stored in the same database as the menu.
 
 ## Photo credits
 - Unsplash (Unsplash License): hero chocolate cake, red velvet, celebration cake, cupcakes, doughnuts, parfait, gallery images, and several starter photos for donuts, surprises, weddings and catering.

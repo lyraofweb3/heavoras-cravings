@@ -103,6 +103,44 @@ async function refresh() {
   renderProducts();
   renderCategories();
   fillSettings();
+  fillDesigner();
+}
+
+function designerRow(group, index, item, fields) {
+  return `<div class="drow" data-group="${group}" data-i="${index}">${fields.map((f) => `<label>${f.label}<input data-f="${f.key}" value="${escapeHtml(item[f.key] ?? "")}" ${f.type ? `type="${f.type}"` : ""}></label>`).join("")}</div>`;
+}
+
+function fillDesigner() {
+  const d = state.catalog.designer;
+  if (!d) return;
+  const box = $("designer-fields");
+  const section = (title, group, items, fields) => `<h3>${title}</h3>` + items.map((item, i) => designerRow(group, i, item, fields)).join("");
+  box.innerHTML =
+    section("Shapes", "shapes", d.shapes, [{ key: "name", label: "Name" }, { key: "price", label: "Price (₦)", type: "number" }]) +
+    section("Sizes", "sizes", d.sizes, [{ key: "inches", label: "Inches", type: "number" }, { key: "price", label: "Base price (₦)", type: "number" }, { key: "servings", label: "Servings", type: "number" }]) +
+    `<h3>Tier prices</h3>` + Object.keys(d.tierPrices).sort((a, b) => a - b).map((k) => `<label>${k}″ tier<input data-tier="${k}" type="number" value="${d.tierPrices[k]}"></label>`).join("") +
+    section("Flavours", "flavours", d.flavours, [{ key: "name", label: "Name" }, { key: "price", label: "Price (₦)", type: "number" }]) +
+    section("Fillings", "fillings", d.fillings, [{ key: "name", label: "Name" }, { key: "price", label: "Price (₦)", type: "number" }]) +
+    section("Frostings", "frostings", d.frostings, [{ key: "name", label: "Name" }, { key: "price", label: "Price per tier (₦)", type: "number" }]) +
+    section("Toppings", "toppings", d.toppings, [{ key: "name", label: "Name" }, { key: "price", label: "Price (₦)", type: "number" }]);
+  $("designer-form").messagePrice.value = d.messagePrice;
+  $("designer-form").rushFee.value = d.rushFee;
+}
+
+function readDesigner() {
+  const d = structuredClone(state.catalog.designer);
+  document.querySelectorAll("#designer-fields .drow").forEach((row) => {
+    const item = d[row.dataset.group][+row.dataset.i];
+    row.querySelectorAll("input").forEach((input) => {
+      item[input.dataset.f] = input.type === "number" ? Number(input.value) : input.value;
+    });
+  });
+  document.querySelectorAll("#designer-fields [data-tier]").forEach((input) => {
+    d.tierPrices[input.dataset.tier] = Number(input.value);
+  });
+  d.messagePrice = Number($("designer-form").messagePrice.value);
+  d.rushFee = Number($("designer-form").rushFee.value);
+  return d;
 }
 
 function openEditor(product) {
@@ -322,6 +360,18 @@ $("settings-form").addEventListener("submit", async (e) => {
     });
     await refresh();
     showStatus("Settings saved. Refresh the public site to see them.");
+  } catch (err) {
+    showStatus(err.message, true);
+  }
+});
+
+$("designer-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const saved = await api("/api/admin/designer", { method: "PUT", body: JSON.stringify(readDesigner()) });
+    state.catalog.designer = saved.designer;
+    fillDesigner();
+    showStatus("Designer prices saved. Refresh the public site to see them.");
   } catch (err) {
     showStatus(err.message, true);
   }

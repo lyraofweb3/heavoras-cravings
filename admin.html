@@ -36,6 +36,7 @@
         <button class="tab active" data-view="products">Products</button>
         <button class="tab" data-view="categories">Categories</button>
         <button class="tab" data-view="settings">Settings</button>
+        <button class="tab" data-view="designer">Cake designer</button>
       </nav>
       <button class="logout" id="logout" type="button">Log out</button>
       <p id="status" class="status" role="status"></p>
@@ -65,6 +66,17 @@
           <button class="btn" type="submit">Add category</button>
         </form>
         <div id="category-list" class="list"></div>
+      </section>
+
+      <section id="view-designer" class="view" hidden>
+        <form id="designer-form" class="panel tight">
+          <h2>Cake designer prices</h2>
+          <p class="muted">These options and prices appear in Design Your Cake. Save to update the public site.</p>
+          <div id="designer-fields"></div>
+          <label>Custom message price (₦)<input name="messagePrice" type="number" min="0" step="1"></label>
+          <label>Rush fee (₦)<input name="rushFee" type="number" min="0" step="1"></label>
+          <button class="btn" type="submit">Save designer prices</button>
+        </form>
       </section>
 
       <section id="view-settings" class="view" hidden>
