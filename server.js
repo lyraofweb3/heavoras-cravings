@@ -219,7 +219,7 @@ function blockedStatic(reqPath) {
     reqPath === "/package.json" ||
     reqPath === "/package-lock.json" ||
     reqPath === "/README.md" ||
-    reqPath.startsWith("/lib/") ||
+    (reqPath.startsWith("/lib/") && reqPath !== "/lib/cake-math.js") ||
     reqPath.startsWith("/data/") ||
     reqPath.startsWith("/node_modules/") ||
     reqPath.startsWith("/.git")

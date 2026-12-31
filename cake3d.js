@@ -135,7 +135,7 @@ function init() {
   function textTex(d, w, h) {
     const c = document.createElement("canvas"); c.width = w; c.height = h;
     const x = c.getContext("2d"), spec = fontSpec(d), piped = d.msgStyle !== "Printed";
-    let fs = h * spec.scale; x.font = `${spec.weight} ${fs}px ${spec.family}`;
+    let fs = h * spec.scale * (d.msgScale || 1); x.font = `${spec.weight} ${fs}px ${spec.family}`;
     const maxW = w * 0.88; while (x.measureText(d.message).width > maxW && fs > 12) { fs -= 2; x.font = `${spec.weight} ${fs}px ${spec.family}`; }
     x.textAlign = "center"; x.textBaseline = "middle";
     const col = msgHex(d);

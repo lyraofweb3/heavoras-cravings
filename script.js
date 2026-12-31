@@ -41,8 +41,8 @@ const PRESETS = {
 const priceOf = (list, name) => (list.find(x => x.name === name) || {}).price || 0;
 const toppingById = id => DESIGNER.toppings.find(t => t.id === id);
 const sizeInfo = inches => DESIGNER.sizes.find(s => s.inches === inches) || DESIGNER.sizes[0];
-const tierSizes = d => Array.from({ length: d.tiers }, (_, i) => Math.max(4, d.size - 2 * i));
-const cakeServings = d => tierSizes(d).reduce((a, s) => a + ((DESIGNER.sizes.find(x => x.inches === s) || {}).servings || Math.round(s * s * 0.4)), 0);
+const tierSizes = d => (window.CakeMath ? CakeMath.tierDiameters(d) : Array.from({ length: d.tiers }, (_, i) => Math.max(4, d.size - 2 * i)));
+const cakeServings = d => window.CakeMath ? CakeMath.cakeServings(d, DESIGNER) : tierSizes(d).length * 12;
 const hoursUntil = (date, now = new Date()) => date ? (new Date(date + "T12:00:00") - now) / 36e5 : Infinity;
 const tierName = (i, n) => n === 1 ? "the cake" : ["bottom", "middle", "top"][n === 2 && i === 1 ? 2 : i] + " tier";
 function suggestForGuests(g) {
@@ -56,19 +56,13 @@ function suggestForGuests(g) {
   return opts.sort((a, b) => a.sv - b.sv)[0] || { size: last.inches, tiers: DESIGNER.maxTiers, sv: cakeServings({ size: last.inches, tiers: DESIGNER.maxTiers }) };
 }
 function cakeBreakdown(d, now) {
-  const rows = tierSizes(d).map((s, i) => [`${s}″ tier${d.tiers > 1 ? " (" + tierName(i, d.tiers) + ")" : ""}`, DESIGNER.tierPrices[s] || sizeInfo(s).price || 0]);
-  const shape = DESIGNER.shapes.find(s => s.id === d.shape);
-  if (shape && shape.price) rows.push([`${shape.name} shape`, shape.price]);
-  if (priceOf(DESIGNER.flavours, d.flavour)) rows.push([`${d.flavour} flavour`, priceOf(DESIGNER.flavours, d.flavour)]);
-  if (priceOf(DESIGNER.fillings, d.filling)) rows.push([`${d.filling} filling`, priceOf(DESIGNER.fillings, d.filling)]);
-  const frost = priceOf(DESIGNER.frostings, d.frosting);
-  if (frost) rows.push([`${d.frosting} × ${d.tiers}`, frost * d.tiers]);
-  d.toppings.forEach(id => { const t = toppingById(id); if (t) rows.push([t.name, t.price || 0]); });
-  if (d.message) rows.push(["Custom message", DESIGNER.messagePrice]);
-  if (hoursUntil(d.date, now) < 48) rows.push(["Rush (under 48h)", DESIGNER.rushFee]);
-  return rows;
+  if (window.CakeMath) return CakeMath.cakeBreakdown(d, DESIGNER, now);
+  return [];
 }
-function cakeEstimate(d, now) { const t = cakeBreakdown(d, now).reduce((a, r) => a + r[1], 0); return Math.round(t / DESIGNER.roundTo) * DESIGNER.roundTo; }
+function cakeEstimate(d, now) {
+  if (window.CakeMath) return CakeMath.cakeEstimate(d, DESIGNER, now);
+  return 0;
+}
 function msgPlacementText(d) { return d.msgPlace === "Top" ? "on top of the cake" : `on the side of ${d.tiers > 1 ? "the " : ""}${tierName(Math.min(d.msgTier, d.tiers) - 1, d.tiers)}`; }
 function cakeMessage(d, now) {
   const shape = (DESIGNER.shapes.find(s => s.id === d.shape) || {}).name || d.shape;
@@ -76,11 +70,12 @@ function cakeMessage(d, now) {
   return [
     "Hello Heavora's Cravings! 🎂 I'd like to order a custom cake:", "",
     `Shape: ${shape}`,
-    `Size: ${d.size}″ base, ${d.tiers} tier${d.tiers > 1 ? "s" : ""} (${tierSizes(d).map(s => s + "″").join(" + ")}), serves ~${cakeServings(d)}`,
+    `Size: ${d.size}″ base, ${d.tiers} tier${d.tiers > 1 ? "s" : ""} (${tierSizes(d).map(s => s + "″").join(" + ")}), serves about ${cakeServings(d)} (${d.portionStyle === "wedding" ? "wedding" : "party"} portions)`,
     `Flavour: ${d.flavour}`, `Filling: ${d.filling}`, `Frosting: ${d.frosting} (${d.colour})`,
     `Decorations: ${tops.length ? tops.join(", ") : "None"}`,
     d.message ? `Message: "${d.message}", ${msgPlacementText(d)}, ${d.msgStyle} ${d.msgFont} lettering in ${d.msgColour}` : "Message: None",
     `Occasion: ${d.occasion}`, `Needed by: ${d.date || "Not set"}${hoursUntil(d.date, now) < 48 ? " (rush, under 48h)" : ""}`,
+    window.CakeMath ? `Bake note: ${CakeMath.bakeEstimate(d, DESIGNER).flourG}g flour, ${CakeMath.bakeEstimate(d, DESIGNER).eggs} eggs, about ${CakeMath.bakeEstimate(d, DESIGNER).volume} cubic inches` : "",
     d.referenceUrl ? `Reference photo: ${d.referenceUrl}` : "Reference photo: none uploaded",
     "", `Estimated price: ₦${cakeEstimate(d, now).toLocaleString("en-NG")} (estimate, please confirm final price)`,
     "", "Please confirm availability.",
@@ -238,7 +233,7 @@ onScroll();
   const $ = id => document.getElementById(id);
   const attr = v => String(v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const blank = () => Object.assign({ guests: "", date: "", referenceUrl: "" }, structuredClone(PRESETS.Birthday), { message: "Happy Birthday!" });
+  const blank = () => Object.assign({ guests: "", date: "", referenceUrl: "", budget: "", portionStyle: "party", msgScale: 1 }, structuredClone(PRESETS.Birthday), { message: "Happy Birthday!" });
   const d = blank();
   window.cakeDesign = d;
   const history = [];
@@ -249,7 +244,7 @@ onScroll();
     $("undo").disabled = history.length === 0;
   }
 
-  const OPTS = { shape: [], size: [], tiers: [], frosting: [], toppings: [], msgPlace: [["Top", "On top"], ["Side", "On the side"]], msgStyle: [["Piped", "Piped"], ["Printed", "Printed"]], msgFont: [["Script", "Script"], ["Serif", "Serif"], ["Modern", "Modern"], ["Piped", "Piped"]], msgTier: [] };
+  const OPTS = { shape: [], size: [], tiers: [], frosting: [], toppings: [], portionStyle: [["party", "Party slices"], ["wedding", "Wedding slices"]], msgPlace: [["Top", "On top"], ["Side", "On the side"]], msgStyle: [["Piped", "Piped"], ["Printed", "Printed"]], msgFont: [["Script", "Script"], ["Serif", "Serif"], ["Modern", "Modern"], ["Piped", "Piped"]], msgTier: [] };
   const pillBox = n => form.querySelector(`[data-name="${n}"]`);
   function renderPills(n) {
     const box = pillBox(n); if (!box) return;
@@ -264,7 +259,7 @@ onScroll();
     OPTS.tiers = Array.from({ length: DESIGNER.maxTiers }, (_, i) => [i + 1, `${i + 1} tier${i ? "s" : ""}`]);
     OPTS.frosting = DESIGNER.frostings.map(f => [f.name, f.name]);
     OPTS.toppings = DESIGNER.toppings.map(t => [t.id, t.name]);
-    ["shape", "size", "tiers", "frosting", "toppings", "msgPlace", "msgStyle", "msgFont"].forEach(renderPills);
+    ["shape", "size", "tiers", "frosting", "toppings", "portionStyle", "msgPlace", "msgStyle", "msgFont"].forEach(renderPills);
     const fill = (n, opts) => { if (form[n]) form[n].innerHTML = opts.map(o => `<option value="${attr(o)}">${esc(o)}</option>`).join(""); };
     fill("flavour", DESIGNER.flavours.map(f => f.name));
     fill("filling", DESIGNER.fillings.map(f => f.name));
@@ -301,7 +296,7 @@ onScroll();
 
   form.addEventListener("input", e => {
     const n = e.target.name; if (!n) return;
-    if (n === "message" || n === "guests" || n === "date") {
+    if (n === "message" || n === "guests" || n === "date" || n === "budget") {
       d[n] = e.target.value; update(n);
     }
   });
@@ -466,6 +461,7 @@ onScroll();
     if (changed !== "message") form.message.value = d.message;
     if (changed !== "date") form.date.value = d.date || "";
     if (changed !== "guests") form.guests.value = d.guests || "";
+    if (changed !== "budget" && form.budget) form.budget.value = d.budget || "";
     OPTS.msgTier = Array.from({ length: d.tiers }, (_, i) => [i + 1, d.tiers === 1 ? "Only tier" : ["Bottom", "Middle", "Top"][d.tiers === 2 && i === 1 ? 2 : i]]);
     renderPills("msgTier");
     pillBox("msgTier").querySelectorAll(".pill").forEach(p => { const on = OPTS.msgTier[+p.dataset.i][0] === d.msgTier; p.classList.toggle("on", on); p.setAttribute("aria-pressed", on); });
@@ -473,18 +469,61 @@ onScroll();
     $("msg-opts").classList.toggle("dim", !d.message);
     $("msg-count").textContent = `${d.message.length}/30`;
     $("serves").textContent = `Serves ~${cakeServings(d)}`;
-    const g = parseInt(d.guests, 10), gh = $("guest-hint");
-    if (g > 0) {
-      const s = suggestForGuests(g), fits = cakeServings(d) >= g;
-      gh.innerHTML = fits ? `Your ${d.size}″ ${d.tiers}-tier cake serves ~${cakeServings(d)}, enough for ${g} guests.` : `For ${g} guests we suggest a <b>${s.size}″ ${s.tiers}-tier</b> cake (serves ~${s.sv}). <button type="button" class="link" id="apply-guest">Apply</button>`;
-      const ab = $("apply-guest"); if (ab) ab.onclick = () => { remember(); d.size = s.size; d.tiers = s.tiers; update("guests-apply"); };
-    } else gh.textContent = "Tip: enter your guest count and we'll recommend a size.";
+    const g = parseInt(d.guests, 10), gh = $("guest-hint"), alts = $("guest-alts");
+    if (g > 0 && window.CakeMath) {
+      const plan = CakeMath.planForGuests(g, d, DESIGNER);
+      const fits = cakeServings(d) >= g;
+      if (fits) gh.textContent = `This cake should feed about ${cakeServings(d)} people, enough for ${g} guests.`;
+      else if (plan.best) gh.innerHTML = `For ${g} guests, a <b>${plan.best.size}″ ${plan.best.tiers}-tier</b> cake is the best fit and should serve about ${plan.best.servings}. <button type="button" class="link" id="apply-guest">Use this size</button>`;
+      else gh.textContent = `Even our largest cake may be tight for ${g} guests. Message us and we will plan it with you.`;
+      const ab = $("apply-guest"); if (ab && plan.best) ab.onclick = () => { remember(); d.size = plan.best.size; d.tiers = plan.best.tiers; update("guests-apply"); };
+      alts.innerHTML = plan.alternatives.length ? "Other good options: " + plan.alternatives.map((a, i) => `<button type="button" class="link" data-alt="${i}">${a.size}″, ${a.tiers} tier${a.tiers > 1 ? "s" : ""}, serves ~${a.servings}</button>`).join(" · ") : "";
+      alts.querySelectorAll("[data-alt]").forEach(btn => { btn.onclick = () => { const a = plan.alternatives[+btn.dataset.alt]; remember(); d.size = a.size; d.tiers = a.tiers; update("guests-alt"); }; });
+    } else { gh.textContent = "Tip: enter your guest count and we'll recommend a size."; if (alts) alts.textContent = ""; }
+    const budget = parseInt(d.budget, 10), bh = $("budget-hint");
+    if (budget > 0 && window.CakeMath) {
+      const fit = CakeMath.budgetDesign(budget, d, DESIGNER);
+      if (!fit.best) bh.textContent = "That budget is below our smallest cake. Try a higher amount, or message us.";
+      else if (cakeEstimate(d) <= budget) bh.textContent = `This design fits your budget of ${naira(budget)}.`;
+      else bh.innerHTML = `To stay under ${naira(budget)}, we can make ${fit.tradeoffs.join(", ") || "a simpler cake"}. It should serve about ${fit.best.servings}. <button type="button" class="link" id="apply-budget">Use this design</button>`;
+      const bb = $("apply-budget"); if (bb && fit.best) bb.onclick = () => { remember(); d.size = fit.best.design.size; d.tiers = fit.best.design.tiers; d.toppings = fit.best.design.toppings.slice(); update("budget-apply"); };
+    } else if (bh) bh.textContent = "";
     const p = PAIRINGS[d.flavour], ph = $("pair-hint");
     if (p && (p.filling !== d.filling || p.frosting !== d.frosting)) { ph.innerHTML = `${esc(d.flavour)} pairs well with <b>${esc(p.filling)}</b> filling and <b>${esc(p.frosting)}</b> frosting. <button type="button" class="link" id="apply-pair">Use pairing</button>`; $("apply-pair").onclick = () => { remember(); d.filling = p.filling; d.frosting = p.frosting; update("pairing"); toast("Pairing applied."); }; }
     else ph.textContent = p ? "That's our recommended pairing." : "";
-    const h = hoursUntil(d.date), dh = $("date-hint");
-    dh.className = "hint" + (d.date && h < 48 ? " warn" : "");
-    dh.textContent = !d.date ? "We recommend ordering at least 3 days ahead (1 week for tiered or wedding cakes)." : h < 0 ? "That date has passed. Please choose a future date." : h < 48 ? "Less than 48 hours' notice. A rush fee applies. Please confirm on WhatsApp first." : (d.tiers > 1 && h < 24 * 5) ? "Tiered cakes are best ordered 5+ days ahead." : "Plenty of time.";
+    const dh = $("date-hint");
+    if (window.CakeMath) {
+      const check = CakeMath.dateCheck(d, DESIGNER);
+      form.date.min = check.earliest;
+      dh.className = "hint" + (d.date && !check.ok ? " warn" : "");
+      dh.innerHTML = esc(check.text) + (d.date && !check.ok ? ` <button type="button" class="link" id="apply-date">Use ${esc(check.earliest)}</button>` : "");
+      const db = $("apply-date"); if (db) db.onclick = () => { remember(); d.date = check.earliest; update("date"); };
+    }
+    const checks = window.CakeMath ? CakeMath.designChecks(d, DESIGNER) : { checks: [], fit: { scale: 1 } };
+    d.msgScale = checks.fit.scale || 1;
+    const checkBox = $("check-hint");
+    if (checkBox) checkBox.innerHTML = checks.checks.filter(c => c.id === "tiers" || c.id === "heart" || c.id === "heavy").map(c => `${esc(c.text)} <button type="button" class="link" data-fix="${c.fix}">Fix this</button>`).join("<br>");
+    const msgBox = $("message-hint");
+    if (msgBox) msgBox.innerHTML = checks.checks.filter(c => c.id === "text" || c.id === "contrast").map(c => `${esc(c.text)} <button type="button" class="link" data-fix="${c.fix}">Fix this</button>`).join("<br>");
+    form.querySelectorAll("[data-fix]").forEach(btn => {
+      btn.onclick = () => {
+        remember();
+        if (btn.dataset.fix === "two-tiers") d.tiers = 2;
+        if (btn.dataset.fix === "safer-tiers" && d.size < 10) d.size = Math.min(12, d.size + 2);
+        if (btn.dataset.fix === "trim-heavy") d.toppings = d.toppings.filter((id, i, arr) => !["strawberries", "macarons", "flowers", "topper-star", "topper-heart"].includes(id) || arr.filter(x => ["strawberries", "macarons", "flowers", "topper-star", "topper-heart"].includes(x)).indexOf(id) < 3);
+        if (btn.dataset.fix === "contrast") { const pick = CakeMath.suggestContrast(d, DESIGNER); if (pick) { d.msgColour = pick.name; d.msgColourHex = pick.hex; } }
+        if (btn.dataset.fix === "fit-text") d.msgScale = checks.fit.scale;
+        update("fix");
+      };
+    });
+    const palette = window.CakeMath ? CakeMath.paletteFor(d) : null;
+    if ($("palette-hint") && palette) $("palette-hint").innerHTML = `Writing that shows well on this frosting: ${palette.text.map(hex => `<button type="button" class="link" data-ink="${hex}">${hex}</button>`).join(" ")}`;
+    form.querySelectorAll("[data-ink]").forEach(btn => { btn.onclick = () => { remember(); d.msgColour = "Suggested"; d.msgColourHex = btn.dataset.ink; update("palette"); }; });
+    if ($("theme-hint") && window.CakeMath) {
+      const ids = CakeMath.themeDecor(d.occasion).filter(id => DESIGNER.toppings.some(t => t.id === id));
+      $("theme-hint").innerHTML = ids.length ? `Decorations that suit ${esc(d.occasion)}: <button type="button" class="link" id="apply-theme">Add them</button>` : "";
+      const tb = $("apply-theme"); if (tb) tb.onclick = () => { remember(); d.toppings = [...new Set([...d.toppings, ...ids])]; update("theme"); };
+    }
     const rows = cakeBreakdown(d), total = cakeEstimate(d), price = $("cake-price");
     if (price.textContent !== naira(total)) { price.textContent = naira(total); price.classList.remove("bump"); void price.offsetWidth; price.classList.add("bump"); }
     $("breakdown").innerHTML = rows.map(([l, v]) => `<li><span>${esc(l)}</span><b>${v < 0 ? "−" : ""}${naira(Math.abs(v))}</b></li>`).join("") + `<li class="tot"><span>Estimated total</span><b>${naira(total)}</b></li>`;

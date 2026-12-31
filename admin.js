@@ -125,6 +125,15 @@ function fillDesigner() {
     section("Toppings", "toppings", d.toppings, [{ key: "name", label: "Name" }, { key: "price", label: "Price (₦)", type: "number" }]);
   $("designer-form").messagePrice.value = d.messagePrice;
   $("designer-form").rushFee.value = d.rushFee;
+  $("designer-form").pricingMode.value = d.pricingMode || "simple";
+  $("designer-form").tierHeightIn.value = d.tierHeightIn || 4;
+  $("designer-form").partyPortion.value = (d.portions && d.portions.party) || 8;
+  $("designer-form").weddingPortion.value = (d.portions && d.portions.wedding) || 4;
+  $("designer-form").flavourRate.value = (d.cost && d.cost.defaultFlavourPerCubicInch) || 55;
+  $("designer-form").frostRate.value = (d.cost && d.cost.defaultFrostingPerSqInch) || 18;
+  $("designer-form").labourPerTier.value = (d.cost && d.cost.labourPerTier) || 1800;
+  $("designer-form").marginPercent.value = (d.cost && d.cost.marginPercent) || 30;
+  $("designer-form").minNoticeDays.value = (d.leadTime && d.leadTime.minNoticeDays) || 3;
 }
 
 function readDesigner() {
@@ -140,6 +149,17 @@ function readDesigner() {
   });
   d.messagePrice = Number($("designer-form").messagePrice.value);
   d.rushFee = Number($("designer-form").rushFee.value);
+  d.pricingMode = $("designer-form").pricingMode.value;
+  d.tierHeightIn = Number($("designer-form").tierHeightIn.value);
+  d.portions = { party: Number($("designer-form").partyPortion.value), wedding: Number($("designer-form").weddingPortion.value) };
+  d.cost = {
+    ...(d.cost || {}),
+    defaultFlavourPerCubicInch: Number($("designer-form").flavourRate.value),
+    defaultFrostingPerSqInch: Number($("designer-form").frostRate.value),
+    labourPerTier: Number($("designer-form").labourPerTier.value),
+    marginPercent: Number($("designer-form").marginPercent.value),
+  };
+  d.leadTime = { ...(d.leadTime || {}), minNoticeDays: Number($("designer-form").minNoticeDays.value) };
   return d;
 }
 
