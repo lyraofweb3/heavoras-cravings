@@ -67,6 +67,8 @@ The designer is a 7-step flow: Shape, Tiers, Flavour, Frosting, Decor, Message, 
 
 The owner can edit designer sizes, flavours, fillings, frostings, toppings and prices from `/admin` → Cake designer. Those values are stored in the same database as the menu.
 
+The designer also estimates servings from cake volume and portion style, recommends a size for a guest count, finds a design that fits a budget, checks message fit and colour contrast, and works out the earliest date from the notice settings. Simple tier prices remain available. The owner can switch to cost-based pricing, which uses cake volume, frosting area, labour, and margin. Run `npm test` for the maths checks.
+
 ## Photo credits
 - Unsplash (Unsplash License): hero chocolate cake, red velvet, celebration cake, cupcakes, doughnuts, parfait, gallery images, and several starter photos for donuts, surprises, weddings and catering.
 - Pexels (Pexels License): additional starter photos for donuts, surprise gifts, wedding decor and catering.

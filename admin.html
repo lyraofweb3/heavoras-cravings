@@ -75,6 +75,21 @@
           <div id="designer-fields"></div>
           <label>Custom message price (₦)<input name="messagePrice" type="number" min="0" step="1"></label>
           <label>Rush fee (₦)<input name="rushFee" type="number" min="0" step="1"></label>
+          <h3>How the price is worked out</h3>
+          <label>Pricing method
+            <select name="pricingMode">
+              <option value="simple">Simple prices (tier and add-on prices above)</option>
+              <option value="cost">Cost-based (cake size, frosting area, labour and margin)</option>
+            </select>
+          </label>
+          <label>Tier height (inches)<input name="tierHeightIn" type="number" min="2" max="8" step="0.5"></label>
+          <label>Party portion (cubic inches)<input name="partyPortion" type="number" min="1" step="0.5"></label>
+          <label>Wedding portion (cubic inches)<input name="weddingPortion" type="number" min="1" step="0.5"></label>
+          <label>Cake cost per cubic inch (₦)<input name="flavourRate" type="number" min="0" step="1"></label>
+          <label>Frosting cost per square inch (₦)<input name="frostRate" type="number" min="0" step="1"></label>
+          <label>Labour per tier (₦)<input name="labourPerTier" type="number" min="0" step="1"></label>
+          <label>Margin (%)<input name="marginPercent" type="number" min="0" max="200" step="1"></label>
+          <label>Minimum notice (days)<input name="minNoticeDays" type="number" min="1" step="1"></label>
           <button class="btn" type="submit">Save designer prices</button>
         </form>
       </section>
