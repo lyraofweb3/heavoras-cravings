@@ -5,7 +5,7 @@ const path = require("path");
 const express = require("express");
 const cookieParser = require("cookie-parser");
 const multer = require("multer");
-const { createStore, uid, slugify, DEFAULT_SETTINGS } = require("./lib/store");
+const { createStore, uid, slugify, DEFAULT_SETTINGS, sanitizeDesigner } = require("./lib/store");
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = __dirname;
@@ -122,7 +122,7 @@ function publicCatalog() {
     .filter((p) => !p.hidden && visibleIds.has(p.categoryId))
     .slice()
     .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
-  return { categories, products, settings: catalog.settings };
+  return { categories, products, settings: catalog.settings, designer: catalog.designer };
 }
 
 function adminCatalog() {
@@ -130,6 +130,7 @@ function adminCatalog() {
     categories: sortCategories(catalog.categories),
     products: catalog.products.slice().sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name)),
     settings: catalog.settings,
+    designer: catalog.designer,
     storage: store.kind,
     cloudinary: cloudinaryReady(),
   };
@@ -421,6 +422,31 @@ async function main() {
     });
     await persist();
     res.json({ ok: true });
+  });
+
+  app.put("/api/admin/designer", requireAdmin, async (req, res) => {
+    catalog.designer = sanitizeDesigner(req.body || {});
+    await persist();
+    res.json({ designer: catalog.designer });
+  });
+
+  const referenceHits = new Map();
+  app.post("/api/reference", upload.single("photo"), async (req, res) => {
+    try {
+      const ip = clientIp(req);
+      const now = Date.now();
+      const rec = referenceHits.get(ip);
+      if (!rec || now - rec.start > 15 * 60 * 1000) referenceHits.set(ip, { start: now, count: 1 });
+      else {
+        rec.count += 1;
+        if (rec.count > 8) return res.status(429).json({ error: "Too many photo uploads. Try again later." });
+      }
+      const url = await storeUpload(req.file);
+      const absolute = url.startsWith("http") ? url : `${req.protocol}://${req.get("host")}${url}`;
+      res.json({ url: absolute });
+    } catch (err) {
+      res.status(err.status || 500).json({ error: err.message || "Upload failed." });
+    }
   });
 
   app.post("/api/admin/upload", requireAdmin, upload.single("photo"), async (req, res) => {

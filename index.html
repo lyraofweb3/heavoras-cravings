@@ -69,7 +69,7 @@
 </section>
 
 <section id="designer" class="wrap designer">
-  <div class="head reveal"><span class="eyebrow">Design your cake</span><h2>Build your dream cake</h2><p class="sub">Choose every detail and watch it come to life in 3D, then send it straight to us on WhatsApp.</p></div>
+  <div class="head reveal"><span class="eyebrow">Design your cake</span><h2>Build your dream cake</h2><p class="sub">Shape it, frost it and watch it come to life, then send the full design to us on WhatsApp.</p></div>
   <div class="dz">
     <div class="dz-preview reveal">
       <div class="stage" id="cake-stage">
@@ -79,9 +79,10 @@
         <div class="stage-loading" id="stage-loading"><i></i>Preparing your cake…</div>
       </div>
       <div class="tools">
-        <button type="button" class="tool" id="surprise">🎲 Surprise me</button>
-        <button type="button" class="tool" id="download">⬇ Download</button>
-        <button type="button" class="tool" id="share">↗ Share</button>
+        <button type="button" class="tool" id="undo">Undo</button>
+        <button type="button" class="tool" id="reset">Reset</button>
+        <button type="button" class="tool" id="surprise">Surprise me</button>
+        <button type="button" class="tool" id="download">Download</button>
       </div>
       <div class="est"><span>Estimated price</span><b id="cake-price">₦0</b><small>Estimate only, final price confirmed on WhatsApp.</small></div>
       <details class="breakdown"><summary>Price breakdown</summary><ul id="breakdown"></ul></details>
@@ -89,37 +90,50 @@
       <p class="toast" id="toast" role="status" aria-live="polite"></p>
     </div>
     <div class="dz-side reveal">
-      <div class="presets"><span>Start from a theme</span><div id="presets"></div></div>
+      <div class="presets"><span>Ready-made designs</span><div id="presets"></div></div>
       <form id="cake-form" class="dz-form" onsubmit="return false">
         <div class="progress"><i id="progress-bar"></i></div>
         <div class="steps" role="tablist" id="steps"></div>
         <div class="panel" data-step="0">
+          <fieldset><legend>Shape</legend><div class="pills" data-name="shape"></div></fieldset>
           <fieldset><legend>Size (bottom tier)</legend><div class="pills" data-name="size"></div></fieldset>
-          <fieldset><legend>Tiers</legend><div class="pills" data-name="tiers"></div></fieldset>
           <label>How many guests? <small>We'll suggest a size</small><input type="number" name="guests" min="1" max="500" placeholder="e.g. 40"></label>
           <p class="hint" id="guest-hint"></p>
         </div>
         <div class="panel" data-step="1" hidden>
+          <fieldset><legend>Tiers</legend><div class="pills" data-name="tiers"></div></fieldset>
+          <p class="hint" id="tier-hint">Each tier is a little smaller than the one below, so the cake keeps its proportions.</p>
+        </div>
+        <div class="panel" data-step="2" hidden>
           <div class="two"><label>Flavour<select name="flavour"></select></label><label>Filling<select name="filling"></select></label></div>
           <p class="hint" id="pair-hint"></p>
         </div>
-        <div class="panel" data-step="2" hidden>
-          <fieldset><legend>Frosting</legend><div class="pills" data-name="frosting"></div></fieldset>
-          <fieldset><legend>Colour <small id="colour-name"></small></legend><div class="swatches" role="radiogroup" aria-label="Frosting colour"></div></fieldset>
-        </div>
         <div class="panel" data-step="3" hidden>
-          <fieldset><legend>Toppings</legend><div class="pills multi" data-name="toppings"></div></fieldset>
-          <label>Message on cake <small id="msg-count">0/30</small><input name="message" maxlength="30" placeholder="Happy Birthday Ada!"></label>
-          <div class="msg-opts" id="msg-opts">
-            <fieldset><legend>Message placement</legend><div class="pills" data-name="msgPlace"></div></fieldset>
-            <fieldset id="msg-tier-wrap"><legend>Which tier?</legend><div class="pills" data-name="msgTier"></div></fieldset>
-            <div class="two"><fieldset><legend>Text style</legend><div class="pills" data-name="msgFont"></div></fieldset>
-            <fieldset><legend>Text colour <small id="msgcol-name"></small></legend><div class="swatches sm" id="msg-colours"></div></fieldset></div>
-          </div>
+          <fieldset><legend>Frosting</legend><div class="pills" data-name="frosting"></div></fieldset>
+          <fieldset><legend>Colour <small id="colour-name"></small></legend><div class="swatches" role="radiogroup" aria-label="Frosting colour"></div>
+            <label class="colour-pick">Custom colour<input type="color" id="colour-custom" value="#f6ead6"></label>
+          </fieldset>
         </div>
         <div class="panel" data-step="4" hidden>
+          <fieldset><legend>Decorations</legend><div class="pills multi" data-name="toppings"></div></fieldset>
+        </div>
+        <div class="panel" data-step="5" hidden>
+          <label>Message on cake <small id="msg-count">0/30</small><input name="message" maxlength="30" placeholder="Happy Birthday Ada!"></label>
+          <div class="msg-opts" id="msg-opts">
+            <fieldset><legend>Placement</legend><div class="pills" data-name="msgPlace"></div></fieldset>
+            <fieldset id="msg-tier-wrap"><legend>Which tier?</legend><div class="pills" data-name="msgTier"></div></fieldset>
+            <fieldset><legend>Lettering</legend><div class="pills" data-name="msgStyle"></div></fieldset>
+            <fieldset><legend>Font</legend><div class="pills" data-name="msgFont"></div></fieldset>
+            <fieldset><legend>Text colour <small id="msgcol-name"></small></legend><div class="swatches sm" id="msg-colours"></div>
+              <label class="colour-pick">Custom colour<input type="color" id="msgcol-custom" value="#3a1f12"></label>
+            </fieldset>
+          </div>
+        </div>
+        <div class="panel" data-step="6" hidden>
           <div class="two"><label>Occasion<select name="occasion"></select></label><label>Needed by<input type="date" name="date"></label></div>
           <p class="hint" id="date-hint"></p>
+          <label>Reference photo <small>optional</small><input type="file" id="ref-photo" accept="image/*"></label>
+          <p class="hint" id="ref-hint">If you add a photo, the WhatsApp message will include a link to it.</p>
           <div class="summary" id="summary"></div>
         </div>
         <div class="nav-btns"><button type="button" class="btn ghost-dark" id="prev">← Back</button><button type="button" class="btn" id="next">Next <span>→</span></button></div>
